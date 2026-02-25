@@ -1,0 +1,227 @@
+{% extends 'inventario/base.html' %}
+
+{% block title %}Notificaciones - Tickets Rechazados{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2 class="page-title"><i class="fas fa-bell"></i> Notificaciones de Tickets Rechazados</h2>
+    <p class="page-subtitle">Tickets que requieren tu revisión</p>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}" style="margin: 20px 0; padding: 15px; border-radius: 8px; background: #d4edda; color: #155724; border: 1px solid #c3e6cb;">
+        {{ message }}
+    </div>
+    {% endfor %}
+{% endif %}
+
+<div class="content-card">
+    <div style="padding: 20px; background: linear-gradient(135deg, #dc3545, #c82333); border-bottom: 2px solid #bd2130;">
+        <h3 style="margin: 0; color: white;">
+            <i class="fas fa-exclamation-triangle"></i> 
+            Tickets Rechazados Pendientes ({{ tickets.count }})
+        </h3>
+    </div>
+    
+    {% if tickets %}
+    <div style="padding: 20px;">
+        {% for ticket in tickets %}
+        <div class="notification-card">
+            <div class="notification-header">
+                <div>
+                    <h4 style="margin: 0; color: #2c3e50;">
+                        <i class="fas fa-times-circle" style="color: #dc3545;"></i>
+                        Ticket #{{ ticket.id }} - {{ ticket.proveedor }}
+                    </h4>
+                    <p style="margin: 5px 0 0 0; color: #6c757d; font-size: 14px;">
+                        Rechazado el {{ ticket.fecha_cierre|date:"d/m/Y H:i" }}
+                    </p>
+                </div>
+                <span class="badge-nuevo">NUEVO</span>
+            </div>
+            
+            <div class="notification-body">
+                <div class="info-row">
+                    <div class="info-item">
+                        <i class="fas fa-file-invoice"></i>
+                        <strong>Factura:</strong> {{ ticket.factura }}
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-calendar"></i>
+                        <strong>Fecha:</strong> {{ ticket.fecha|date:"d/m/Y" }}
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-warehouse"></i>
+                        <strong>Factura Bodega:</strong> {{ ticket.factura_bodega }}
+                    </div>
+                </div>
+                
+                {% if ticket.motivo_rechazo %}
+                <div class="motivo-rechazo">
+                    <strong><i class="fas fa-comment-alt"></i> Motivo del rechazo:</strong>
+                    <p>{{ ticket.motivo_rechazo }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="productos-lista">
+                    <strong><i class="fas fa-boxes"></i> Productos:</strong>
+                    <ul>
+                        {% for producto in ticket.productos.all %}
+                        <li>{{ producto.codigo_producto }} - {{ producto.descripcion }} (Cant: {{ producto.cantidad }})</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="notification-actions">
+                <a href="{% url 'detalle_ticket' ticket.id %}" class="btn-ver">
+                    <i class="fas fa-eye"></i> Ver Detalle
+                </a>
+                <a href="{% url 'marcar_notificacion_vista' ticket.id %}" class="btn-marcar">
+                    <i class="fas fa-check"></i> Marcar como Revisado
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="padding: 60px 20px; text-align: center; color: #6c757d;">
+        <i class="fas fa-check-circle" style="font-size: 64px; margin-bottom: 20px; opacity: 0.3; color: #28a745;"></i>
+        <h4>No hay notificaciones pendientes</h4>
+        <p>Todos los tickets rechazados han sido revisados</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.notification-card {
+    background: white;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.notification-card:hover {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border-color: #dc3545;
+}
+
+.notification-header {
+    padding: 20px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.badge-nuevo {
+    background: #dc3545;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.notification-body {
+    padding: 20px;
+}
+
+.info-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #495057;
+}
+
+.info-item i {
+    color: #ff5900;
+}
+
+.motivo-rechazo {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 4px;
+}
+
+.motivo-rechazo p {
+    margin: 10px 0 0 0;
+    color: #856404;
+}
+
+.productos-lista {
+    background: #e7f3ff;
+    border-left: 4px solid #007bff;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 4px;
+}
+
+.productos-lista ul {
+    margin: 10px 0 0 20px;
+    color: #004085;
+}
+
+.notification-actions {
+    padding: 15px 20px;
+    background: #f8f9fa;
+    border-top: 1px solid #e9ecef;
+    display: flex;
+    gap: 10px;
+}
+
+.btn-ver {
+    flex: 1;
+    background: #007bff;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    text-align: center;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-ver:hover {
+    background: #0056b3;
+    transform: translateY(-2px);
+}
+
+.btn-marcar {
+    flex: 1;
+    background: #28a745;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    text-align: center;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-marcar:hover {
+    background: #218838;
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends 'inventario/base.html' %}
+
+{% block title %}Coordinación con Proveedor{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2 class="page-title">Coordinación con Proveedor - Leo Figueroa</h2>
+    <p class="page-subtitle">Ticket #{{ ticket.id }} - {{ ticket.proveedor }}</p>
+</div>
+
+<div class="content-card" style="margin-bottom: 30px;">
+    <div style="padding: 25px; background: #f8f9fa; border-bottom: 2px solid #e9ecef;">
+        <h3 style="margin: 0; color: #2c3e50;"><i class="fas fa-info-circle"></i> Información del Ticket</h3>
+    </div>
+    <div style="padding: 25px;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div>
+                <p style="margin-bottom: 10px;"><strong>Proveedor:</strong> {{ ticket.proveedor }}</p>
+                <p style="margin-bottom: 10px;"><strong>Factura:</strong> {{ ticket.factura }}</p>
+                <p style="margin-bottom: 10px;"><strong>Ubicación:</strong> <span class="badge" style="background: #007bff; color: white;">Santiago</span></p>
+            </div>
+            <div>
+                <p style="margin-bottom: 10px;"><strong>Estado:</strong> <span class="badge badge-success">{{ ticket.get_estado_display }}</span></p>
+                <p style="margin-bottom: 10px;"><strong>Responsable:</strong> Leo Figueroa</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-card" style="margin-bottom: 30px;">
+    <div style="padding: 25px; background: #f8f9fa; border-bottom: 2px solid #e9ecef;">
+        <h3 style="margin: 0; color: #2c3e50;"><i class="fas fa-boxes"></i> Productos a Devolver</h3>
+    </div>
+    <div style="padding: 25px;">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Descripción</th>
+                    <th>Cantidad</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for producto in ticket.productos.all %}
+                <tr>
+                    <td><strong>{{ producto.codigo_producto }}</strong></td>
+                    <td>{{ producto.descripcion }}</td>
+                    <td><span class="badge" style="background: #17a2b8; color: white;">{{ producto.cantidad }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="content-card" style="margin-bottom: 30px;">
+    <div style="padding: 25px; background: #f8f9fa; border-bottom: 2px solid #e9ecef;">
+        <h3 style="margin: 0; color: #2c3e50;"><i class="fas fa-history"></i> Historial del Ticket</h3>
+    </div>
+    <div style="padding: 25px;">
+        {% for historial in ticket.historial.all %}
+        <div style="border-left: 4px solid #007bff; padding-left: 20px; margin-bottom: 20px; padding-top: 10px; padding-bottom: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <strong style="color: #2c3e50;">{{ historial.accion }}</strong>
+                <small style="color: #6c757d;">{{ historial.fecha|date:"d/m/Y H:i" }}</small>
+            </div>
+            <p style="margin: 0; color: #6c757d; font-size: 14px;">
+                <i class="fas fa-user"></i> {{ historial.usuario.get_full_name|default:historial.usuario.username }}
+            </p>
+            {% if historial.comentario %}
+            <p style="margin: 8px 0 0 0; color: #495057; font-size: 14px; font-style: italic;">
+                "{{ historial.comentario }}"
+            </p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<form method="post" class="content-card">
+    {% csrf_token %}
+    <div style="padding: 25px; background: linear-gradient(135deg, #28a745, #20c997); border-bottom: 2px solid #1e7e34;">
+        <h3 style="margin: 0; color: white;"><i class="fas fa-handshake"></i> Coordinación con Proveedor</h3>
+    </div>
+    <div style="padding: 30px;">
+        <div style="background: #d1ecf1; border-left: 4px solid #0c5460; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+            <h4 style="margin: 0 0 10px 0; color: #0c5460;"><i class="fas fa-info-circle"></i> Instrucciones</h4>
+            <p style="margin: 0; color: #0c5460;">
+                Leo coordina la entrega con el proveedor y una vez completada la devolución, cierra el ticket.
+            </p>
+        </div>
+        
+        <div style="margin-bottom: 30px;">
+            <label style="display: block; font-size: 16px; font-weight: 600; color: #2c3e50; margin-bottom: 10px;">
+                <i class="fas fa-clipboard-list"></i> Detalles de la coordinación:
+            </label>
+            <textarea name="comentario" rows="6" required style="width: 100%; padding: 15px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 14px; font-family: inherit; resize: vertical;" placeholder="Describa los detalles de la coordinación con el proveedor:&#10;&#10;• Fecha de entrega acordada&#10;• Persona de contacto del proveedor&#10;• Método de devolución (retiro/envío)&#10;• Estado de los productos&#10;• Observaciones adicionales"></textarea>
+        </div>
+        
+        <input type="hidden" name="accion" value="cerrar">
+        
+        <div style="display: flex; gap: 15px;">
+            <button type="submit" style="flex: 1; background: linear-gradient(135deg, #28a745, #20c997); color: white; border: none; padding: 15px 30px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);">
+                <i class="fas fa-check-circle"></i> Completar Devolución y Cerrar Ticket
+            </button>
+            <a href="{% url 'lista_tickets' %}" style="flex: 0 0 auto; background: #6c757d; color: white; border: none; padding: 15px 30px; border-radius: 8px; font-size: 16px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+</form>
+
+<style>
+button[type="submit"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #28a745;
+    box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+}
+</style>
+{% endblock %}

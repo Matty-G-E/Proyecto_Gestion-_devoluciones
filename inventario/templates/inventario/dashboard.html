@@ -1,0 +1,179 @@
+{% extends 'inventario/base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Dashboard de Tickets</h1>
+    <p class="page-subtitle">Monitoreo de tickets activos</p>
+</div>
+
+{% if es_admin %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon icon-products">
+            <i class="fas fa-ticket-alt"></i>
+        </div>
+        <div class="stat-number">{{ total_tickets }}</div>
+        <div class="stat-label">Total Tickets</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon icon-warning">
+            <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-number">{{ tickets_abiertos }}</div>
+        <div class="stat-label">Tickets Abiertos</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon icon-suppliers">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-number">{{ tickets_cerrados }}</div>
+        <div class="stat-label">Tickets Cerrados</div>
+    </div>
+</div>
+{% elif es_operativo %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon icon-categories">
+            <i class="fas fa-user-check"></i>
+        </div>
+        <div class="stat-number">{{ tickets_asignados }}</div>
+        <div class="stat-label">Tickets Asignados</div>
+    </div>
+</div>
+{% else %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon icon-products">
+            <i class="fas fa-ticket-alt"></i>
+        </div>
+        <div class="stat-number">{{ mis_tickets }}</div>
+        <div class="stat-label">Mis Tickets</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon icon-warning">
+            <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-number">{{ tickets_pendientes }}</div>
+        <div class="stat-label">Pendientes</div>
+    </div>
+</div>
+{% endif %}
+
+<div class="content-card" style="margin-top: 30px;">
+    <div style="padding: 25px; background: linear-gradient(135deg, #ff5900, #e04800); border-bottom: 2px solid #d04000;">
+        <h3 style="margin: 0; color: white;"><i class="fas fa-list-ul"></i> Tickets Activos</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Proveedor</th>
+                    <th>Factura</th>
+                    <th>Fecha Creación</th>
+                    <th>Última Gestión</th>
+                    <th>Responsable</th>
+                    <th>Estado</th>
+                    <th>Días sin Gestión</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in tickets_con_dias %}
+                <tr>
+                    <td><strong>#{{ item.ticket.id }}</strong></td>
+                    <td>{{ item.ticket.proveedor }}</td>
+                    <td>{{ item.ticket.factura }}</td>
+                    <td>{{ item.ticket.fecha_creacion|date:"d/m/Y" }}</td>
+                    <td>{{ item.ultima_gestion|date:"d/m/Y" }}</td>
+                    <td>{{ item.responsable }}</td>
+                    <td>
+                        <span class="badge badge-warning">
+                            {{ item.ticket.get_estado_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if item.dias_sin_gestion >= 10 %}
+                            <span class="badge-dias badge-dias-critico">{{ item.dias_sin_gestion }} días</span>
+                        {% elif item.dias_sin_gestion >= 8 %}
+                            <span class="badge-dias badge-dias-alto">{{ item.dias_sin_gestion }} días</span>
+                        {% elif item.dias_sin_gestion >= 4 %}
+                            <span class="badge-dias badge-dias-medio">{{ item.dias_sin_gestion }} días</span>
+                        {% else %}
+                            <span class="badge-dias badge-dias-bajo">{{ item.dias_sin_gestion }} días</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'detalle_ticket' item.ticket.id %}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-eye"></i> Ver
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; padding: 40px; color: #999;">
+                        <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 15px; display: block;"></i>
+                        No hay tickets activos
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.badge-dias {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.badge-dias-bajo {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.badge-dias-medio {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+.badge-dias-alto {
+    background: #ffe5cc;
+    color: #cc5200;
+    border: 1px solid #ffcc99;
+}
+
+.badge-dias-critico {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    animation: pulse-red 2s ease-in-out infinite;
+}
+
+@keyframes pulse-red {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.table th {
+    white-space: nowrap;
+}
+
+.table td {
+    vertical-align: middle;
+}
+</style>
+{% endblock %}

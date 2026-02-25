@@ -1,0 +1,521 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistema de Tickets{% endblock %}</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'inventario/images/favicon.png' %}">
+    <link rel="shortcut icon" type="image/x-icon" href="{% static 'inventario/images/favicon.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'inventario/images/favicon-32x32.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'inventario/images/favicon-16x16.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'inventario/images/apple-touch-icon.png' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+        }
+
+
+
+        .container { display: flex; flex-direction: column; min-height: 100vh; }
+
+        .navbar {
+            background: linear-gradient(135deg, #ff5900 0%, #e04800 100%);
+            color: white;
+            padding: 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 1000;
+        }
+
+        .navbar-brand {
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: white;
+            text-decoration: none;
+        }
+
+        .navbar-brand i {
+            margin-right: 10px;
+        }
+
+        .navbar-nav {
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .nav-item {
+            margin: 0 5px;
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+            transition: background 0.3s ease;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+            width: 16px;
+            text-align: center;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            color: rgba(255,255,255,0.9);
+            font-size: 0.9rem;
+        }
+
+        .user-info i {
+            margin-right: 8px;
+        }
+
+        .page-header {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #ff5900, #e04800);
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .page-subtitle {
+            color: #7f8c8d;
+            font-size: 1rem;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #2c3e50;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .table td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .icon-products { color: #ff5900; }
+        .icon-warning { color: #ff5900; }
+        .icon-categories { color: #ff5900; }
+        .icon-suppliers { color: #ff5900; }
+
+        .nav-dropdown {
+            position: relative;
+        }
+
+        .nav-dropdown-toggle {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+            cursor: pointer;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .nav-dropdown-toggle::after {
+            content: '▼';
+            margin-left: 8px;
+            font-size: 0.8rem;
+        }
+
+        .nav-dropdown-toggle:hover {
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+
+        .nav-dropdown-content {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: linear-gradient(135deg, #ff5900 0%, #e04800 100%);
+            min-width: 220px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            border-radius: 8px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 99999;
+            border: 2px solid rgba(255,255,255,0.2);
+            pointer-events: none;
+        }
+
+        .nav-dropdown:hover .nav-dropdown-content {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .nav-dropdown-item {
+            display: block;
+        }
+
+        .nav-dropdown-item .nav-link {
+            padding: 15px 20px;
+            border-radius: 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            transition: background 0.3s ease;
+        }
+
+        .nav-dropdown-item .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .nav-dropdown-item:first-child .nav-link {
+            border-radius: 6px 6px 0 0;
+        }
+
+        .nav-dropdown-item:last-child .nav-link {
+            border-radius: 0 0 6px 6px;
+            border-bottom: none;
+        }
+
+        .developer-footer {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.95);
+            padding: 8px 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-size: 0.75rem;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 1000;
+        }
+
+        .developer-footer img {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .developer-footer:hover {
+            background: rgba(255,255,255,1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .navbar-logo {
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid #ff5900;
+            box-shadow: 0 0 15px rgba(255, 89, 0, 0.3);
+            animation: logoGlow 2s ease-in-out infinite alternate;
+            object-fit: contain;
+        }
+
+        @keyframes logoGlow {
+            from { box-shadow: 0 0 10px rgba(255, 89, 0, 0.3); }
+            to { box-shadow: 0 0 20px rgba(255, 89, 0, 0.6), 0 0 25px rgba(255, 89, 0, 0.2); }
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+        }
+
+        .decoration-icon {
+            color: white;
+            font-size: 20px;
+            margin-right: 15px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        .notificaciones-badge {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            margin-right: 15px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .notificaciones-badge:hover {
+            transform: scale(1.1);
+        }
+
+        .notificaciones-badge i {
+            font-size: 24px;
+        }
+
+        .badge-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            border: 2px solid #ff5900;
+            animation: pulse-notification 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-notification {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="{% url 'dashboard' %}" class="navbar-brand">
+                <i class="fas fa-cog decoration-icon"></i>
+                <img src="/static/inventario/images/nuevologo.png">
+            </a>
+
+            <div class="navbar-nav">
+                <div class="nav-item">
+                    <a href="{% url 'dashboard' %}" class="nav-link active">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Dashboard
+                    </a>
+                </div>
+                {% if user.perfil.tipo_usuario != 'usuario' %}
+                <div class="nav-item">
+                    <a href="{% url 'crear_ticket' %}" class="nav-link">
+                        <i class="fas fa-plus-circle"></i>
+                        Crear Ticket
+                    </a>
+                </div>
+                {% endif %}
+                {% if user.perfil.tipo_usuario == 'admin' or user.perfil.tipo_usuario == 'operativo' or user.is_superuser %}
+                <div class="nav-item">
+                    <a href="{% url 'lista_tickets' %}" class="nav-link">
+                        <i class="fas fa-list"></i>
+                        Todos los Tickets
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="{% url 'tickets_asignados' %}" class="nav-link">
+                        <i class="fas fa-clipboard-list"></i>
+                        Tickets Asignados
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="{% url 'tickets_cerrados' %}" class="nav-link">
+                        <i class="fas fa-archive"></i>
+                        Historial
+                    </a>
+                </div>
+                {% else %}
+                <div class="nav-item">
+                    <a href="{% url 'lista_tickets' %}" class="nav-link">
+                        <i class="fas fa-clipboard-list"></i>
+                        Mis Tickets
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="{% url 'tickets_cerrados' %}" class="nav-link">
+                        <i class="fas fa-archive"></i>
+                        Historial
+                    </a>
+                </div>
+                {% endif %}
+                {% if user.perfil.tipo_usuario == 'admin' or user.is_superuser %}
+                <div class="nav-item">
+                    <a href="{% url 'gestionar_usuarios' %}" class="nav-link">
+                        <i class="fas fa-users-cog"></i>
+                        Usuarios
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="user-info">
+                {% if user.is_authenticated %}
+                    {% if notificaciones_count > 0 %}
+                    <a href="{% url 'notificaciones_fernanda' %}" class="notificaciones-badge" title="Notificaciones pendientes">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge-count">{{ notificaciones_count }}</span>
+                    </a>
+                    {% endif %}
+                    <i class="fas fa-user-circle"></i>
+                    <span style="margin-right: 15px;">{{ user.get_full_name|default:user.username }}</span>
+                    <a href="{% url 'logout' %}" class="nav-link" style="padding: 10px 15px;">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Salir
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="nav-link">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Iniciar Sesión
+                    </a>
+                {% endif %}
+            </div>
+        </nav>
+
+        <main class="main-content">
+            {% block content %}
+            {% endblock %}
+        </main>
+    </div>
+
+
+    <!-- Footer del Desarrollador -->
+    <div class="developer-footer">
+        <img src="{% static 'inventario/images/developer-logo.png' %}" alt="Dev" onerror="this.style.display='none'">
+        <span>Desarrollado por <strong>Matias Enrique Guzman Espinoza</strong></span>
+    </div>
+</body>
+</html>

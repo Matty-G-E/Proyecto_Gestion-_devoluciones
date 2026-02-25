@@ -1,0 +1,133 @@
+{% extends 'inventario/base.html' %}
+
+{% block title %}Tickets Cerrados - Historial{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2 class="page-title"><i class="fas fa-archive"></i> Historial de Tickets Cerrados</h2>
+    <p class="page-subtitle">Consulta todos los tickets finalizados</p>
+</div>
+
+<div class="content-card">
+    <div style="padding: 20px; background: #f8f9fa; border-bottom: 2px solid #e9ecef; display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="margin: 0; color: #2c3e50;"><i class="fas fa-list"></i> Tickets Cerrados ({{ tickets.count }})</h3>
+        <a href="{% url 'lista_tickets' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver a Tickets Activos
+        </a>
+    </div>
+    
+    {% if tickets %}
+    <div style="padding: 20px;">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead style="background: #6c757d; color: white;">
+                    <tr>
+                        <th>ID</th>
+                        <th>Proveedor</th>
+                        <th>Factura</th>
+                        <th>Fecha Creación</th>
+                        <th>Fecha Cierre</th>
+                        <th>Estado Final</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in tickets %}
+                    <tr>
+                        <td><strong>#{{ ticket.id }}</strong></td>
+                        <td>{{ ticket.proveedor }}</td>
+                        <td>{{ ticket.factura }}</td>
+                        <td>{{ ticket.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            {% if ticket.fecha_cierre %}
+                                {{ ticket.fecha_cierre|date:"d/m/Y H:i" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge" style="background: #6c757d; color: white;">
+                                <i class="fas fa-check-circle"></i> Cerrado
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'detalle_ticket' ticket.id %}" class="btn btn-sm btn-info">
+                                <i class="fas fa-eye"></i> Ver Detalle
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div style="padding: 60px 20px; text-align: center; color: #6c757d;">
+        <i class="fas fa-inbox" style="font-size: 64px; margin-bottom: 20px; opacity: 0.3;"></i>
+        <h4>No hay tickets cerrados</h4>
+        <p>Los tickets finalizados aparecerán aquí</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-block;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+}
+
+.btn-info {
+    background: #17a2b8;
+    color: white;
+}
+
+.btn-info:hover {
+    background: #138496;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 14px;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.badge {
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+}
+</style>
+{% endblock %}

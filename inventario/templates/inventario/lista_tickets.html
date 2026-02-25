@@ -1,0 +1,71 @@
+{% extends 'inventario/base.html' %}
+
+{% block content %}
+<style>
+.table td {
+    vertical-align: middle;
+}
+.badge {
+    font-size: 0.75em;
+    padding: 0.375rem 0.5rem;
+}
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">{{ titulo|default:"Todos los Tickets" }}</h1>
+    <p class="page-subtitle">Listado de tickets</p>
+    <!-- Debug Info -->
+    <small style="color: #999; font-size: 11px; display: block; margin-top: 10px;">
+        Debug: Perfil={{ debug_perfil }} | Tipo={{ debug_tipo }} | es_admin={{ debug_es_admin }} | es_operativo={{ debug_es_operativo }} | puede_ver_todos={{ debug_puede_ver_todos }}
+    </small>
+</div>
+
+<div class="content-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="thead-light">
+                <tr>
+                    <th>#</th>
+                    <th>Proveedor</th>
+                    <th>Factura</th>
+                    <th>Fecha</th>
+                    <th>Factura Bodega</th>
+                    <th>Código</th>
+                    <th>Cantidad</th>
+                    <th>Estado</th>
+                    <th>Prioridad</th>
+                    <th style="width: 180px;">Acciones</th>
+                </tr>
+            </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td>{{ ticket.id }}</td>
+                <td>{{ ticket.proveedor }}</td>
+                <td>{{ ticket.factura }}</td>
+                <td>{{ ticket.fecha }}</td>
+                <td>{{ ticket.factura_bodega }}</td>
+                <td>{{ ticket.codigo_producto }}</td>
+                <td>{{ ticket.cantidad }}</td>
+                <td>
+                    <span class="badge {% if ticket.estado == 'cerrado' %}badge-success{% else %}badge-warning{% endif %}">
+                        {{ ticket.get_estado_display }}
+                    </span>
+                </td>
+                <td>{{ ticket.get_prioridad_display }}</td>
+                <td>
+                    <a href="{% url 'detalle_ticket' ticket.id %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-eye"></i> Ver Ticket
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="10" style="text-align: center; padding: 40px;">No hay tickets registrados</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}

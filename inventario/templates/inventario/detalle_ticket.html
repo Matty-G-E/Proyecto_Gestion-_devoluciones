@@ -1,0 +1,294 @@
+{% extends 'inventario/base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Flujo del Ticket #{{ ticket.id }}</h1>
+    <p class="page-subtitle">{{ ticket.proveedor }} - {{ ticket.factura }}</p>
+</div>
+
+<div class="content-card" style="padding: 30px;">
+    <div class="ticket-info">
+        <h3><i class="fas fa-info-circle"></i> Información del Ticket</h3>
+        <div class="info-grid">
+            <div><strong>Proveedor:</strong> {{ ticket.proveedor }}</div>
+            <div><strong>Factura:</strong> {{ ticket.factura }}</div>
+            <div><strong>Fecha:</strong> {{ ticket.fecha }}</div>
+            <div><strong>Factura Bodega:</strong> {{ ticket.factura_bodega }}</div>
+            <div><strong>Prioridad:</strong> {{ ticket.get_prioridad_display }}</div>
+            <div><strong>Estado:</strong> {{ ticket.get_estado_display }}</div>
+        </div>
+    </div>
+
+    <div class="productos-info">
+        <h3><i class="fas fa-boxes"></i> Productos</h3>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Descripción</th>
+                    <th>Cantidad</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for producto in ticket.productos.all %}
+                <tr>
+                    <td>{{ producto.codigo_producto }}</td>
+                    <td>{{ producto.descripcion }}</td>
+                    <td>{{ producto.cantidad }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="timeline">
+        <h3><i class="fas fa-clock"></i> Flujo de Devolución</h3>
+        
+        <div class="timeline-item">
+            <div class="timeline-marker created"></div>
+            <div class="timeline-content">
+                <div class="timeline-header">
+                    <h4>1. Solicitud Creada</h4>
+                    <span class="timeline-date">{{ ticket.fecha_creacion|date:"d/m/Y H:i" }}</span>
+                </div>
+                <p><strong>Empleado:</strong> {{ ticket.creado_por.get_full_name|default:ticket.creado_por.username }}</p>
+                <p><strong>Estado:</strong> Solicitud de devolución creada</p>
+            </div>
+        </div>
+
+        {% if ticket.estado != 'solicitud_creada' %}
+        <div class="timeline-item">
+            <div class="timeline-marker {% if ticket.corresponde_devolver %}assigned{% else %}closed{% endif %}"></div>
+            <div class="timeline-content">
+                <div class="timeline-header">
+                    <h4>2. Evaluación por Jesús Jara</h4>
+                    <span class="timeline-date">{{ ticket.fecha_actualizacion|date:"d/m/Y H:i" }}</span>
+                </div>
+                {% if ticket.corresponde_devolver == True %}
+                    <p><strong>Decisión:</strong> <span class="badge badge-success">Devolución Aprobada</span></p>
+                {% elif ticket.corresponde_devolver == False %}
+                    <p><strong>Decisión:</strong> <span class="badge badge-danger">Devolución Rechazada</span></p>
+                    {% if ticket.motivo_rechazo %}
+                        <p><strong>Motivo:</strong> {{ ticket.motivo_rechazo }}</p>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if ticket.es_santiago is not None %}
+        <div class="timeline-item">
+            <div class="timeline-marker assigned"></div>
+            <div class="timeline-content">
+                <div class="timeline-header">
+                    <h4>3. Asignación de Responsable</h4>
+                    <span class="timeline-date">{{ ticket.fecha_actualizacion|date:"d/m/Y H:i" }}</span>
+                </div>
+                {% if ticket.es_santiago %}
+                    <p><strong>Ubicación:</strong> Santiago</p>
+                    <p><strong>Responsable:</strong> Leo Figueroa</p>
+                {% else %}
+                    <p><strong>Ubicación:</strong> Otras ubicaciones</p>
+                    <p><strong>Responsable:</strong> Jefe de Bodega</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if ticket.proveedor_recibe_local is not None %}
+        <div class="timeline-item">
+            <div class="timeline-marker reassigned"></div>
+            <div class="timeline-content">
+                <div class="timeline-header">
+                    <h4>4. Evaluación de Recepción</h4>
+                    <span class="timeline-date">{{ ticket.fecha_actualizacion|date:"d/m/Y H:i" }}</span>
+                </div>
+                {% if ticket.proveedor_recibe_local %}
+                    <p><strong>Modalidad:</strong> <span class="badge badge-success">Proveedor recibe en local</span></p>
+                {% else %}
+                    <p><strong>Modalidad:</strong> <span class="badge badge-warning">Envío a Santiago requerido</span></p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if ticket.fecha_cierre %}
+        <div class="timeline-item">
+            <div class="timeline-marker closed"></div>
+            <div class="timeline-content">
+                <div class="timeline-header">
+                    <h4>5. Devolución Completada</h4>
+                    <span class="timeline-date">{{ ticket.fecha_cierre|date:"d/m/Y H:i" }}</span>
+                </div>
+                <p><strong>Estado:</strong> <span class="badge badge-success">Ticket Cerrado</span></p>
+                <p><strong>Tiempo total:</strong> <span class="tiempo-total">Calculando...</span></p>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Mostrar historial detallado -->
+        {% if ticket.historial.all %}
+        <div class="timeline-item">
+            <div class="timeline-marker assigned"></div>
+            <div class="timeline-content">
+                <div class="timeline-header">
+                    <h4>Historial Detallado</h4>
+                </div>
+                {% for historial in ticket.historial.all %}
+                <div class="border-left border-primary pl-3 mb-2">
+                    <small class="text-muted">{{ historial.fecha|date:"d/m/Y H:i" }} - {{ historial.usuario.username }}</small>
+                    <p class="mb-1"><strong>{{ historial.accion }}</strong></p>
+                    {% if historial.comentario %}
+                    <p class="text-muted mb-0">{{ historial.comentario }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 30px;">
+        <a href="{% url 'lista_tickets' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver a la Lista
+        </a>
+        
+        <!-- Botones de acción según el estado Y el usuario asignado -->
+        {% if ticket.estado == 'recibido_jesus' and ticket.jesus_jara == user %}
+            <a href="{% url 'recepcion_jesus' ticket.id %}" class="btn btn-warning" style="margin-left: 10px; padding: 12px 24px; font-size: 16px;">
+                <i class="fas fa-clipboard-check"></i> Evaluar Solicitud
+            </a>
+        {% elif ticket.estado == 'asignado_jefe_bodega' and ticket.jefe_bodega == user %}
+            <a href="{% url 'gestion_jefe_bodega' ticket.id %}" class="btn btn-success" style="margin-left: 10px; padding: 12px 24px; font-size: 16px;">
+                <i class="fas fa-warehouse"></i> Gestionar Bodega
+            </a>
+        {% elif ticket.estado == 'asignado_leo' and ticket.leo_figueroa == user %}
+            <a href="{% url 'gestion_leo' ticket.id %}" class="btn btn-success" style="margin-left: 10px; padding: 12px 24px; font-size: 16px;">
+                <i class="fas fa-handshake"></i> Coordinar con Proveedor
+            </a>
+        {% elif ticket.estado == 'gestionando_devolucion' and ticket.jefe_bodega == user %}
+            <a href="{% url 'cerrar_ticket_bodega' ticket.id %}" class="btn btn-danger" style="margin-left: 10px; padding: 12px 24px; font-size: 16px;">
+                <i class="fas fa-check-circle"></i> Cerrar Ticket
+            </a>
+        {% elif ticket.estado == 'enviando_santiago' and ticket.leo_figueroa == user %}
+            <a href="{% url 'gestion_leo' ticket.id %}" class="btn btn-warning" style="margin-left: 10px; padding: 12px 24px; font-size: 16px;">
+                <i class="fas fa-truck"></i> Gestionar Envío
+            </a>
+        {% elif ticket.estado == 'cerrado' %}
+            <div class="alert alert-success" style="margin-top: 20px;">
+                <i class="fas fa-check-circle"></i> <strong>Ticket Completado</strong>
+                {% if ticket.fecha_cierre %}
+                    <p class="mb-0 mt-2">Cerrado el: {{ ticket.fecha_cierre|date:"d/m/Y H:i" }}</p>
+                {% endif %}
+                {% if ticket.motivo_rechazo %}
+                    <p class="mb-0 mt-2"><strong>Motivo:</strong> {{ ticket.motivo_rechazo }}</p>
+                {% endif %}
+            </div>
+        {% elif ticket.estado != 'cerrado' %}
+            <div class="alert alert-info" style="margin-top: 20px;">
+                <i class="fas fa-info-circle"></i> Este ticket está asignado a otro usuario.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.ticket-info, .productos-info {
+    margin-bottom: 30px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.timeline {
+    margin-top: 30px;
+}
+
+.timeline-item {
+    display: flex;
+    margin-bottom: 30px;
+    position: relative;
+}
+
+.timeline-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 40px;
+    width: 2px;
+    height: calc(100% + 10px);
+    background: #dee2e6;
+}
+
+.timeline-marker {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    margin-right: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: white;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.timeline-marker.created {
+    background: #28a745;
+}
+
+.timeline-marker.assigned {
+    background: #007bff;
+}
+
+.timeline-marker.reassigned {
+    background: #ffc107;
+    color: #000;
+}
+
+.timeline-marker.closed {
+    background: #6c757d;
+}
+
+.timeline-content {
+    flex: 1;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.timeline-header h4 {
+    margin: 0;
+    color: #2c3e50;
+}
+
+.timeline-date {
+    font-size: 12px;
+    color: #6c757d;
+    background: #f8f9fa;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.tiempo-transcurrido, .tiempo-total {
+    font-weight: bold;
+    color: #ff5900;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,272 @@
+{% extends 'inventario/base.html' %}
+
+{% block title %}Evaluación de Solicitud{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2 class="page-title">Evaluación de Solicitud de Devolución</h2>
+    <p class="page-subtitle">Ticket #{{ ticket.id }} - {{ ticket.proveedor }}</p>
+</div>
+
+<div class="content-card" style="margin-bottom: 30px;">
+    <div style="padding: 25px; background: #f8f9fa; border-bottom: 2px solid #e9ecef;">
+        <h3 style="margin: 0; color: #2c3e50;"><i class="fas fa-info-circle"></i> Detalles del Ticket</h3>
+    </div>
+    <div style="padding: 25px;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div>
+                <p style="margin-bottom: 10px;"><strong>Proveedor:</strong> {{ ticket.proveedor }}</p>
+                <p style="margin-bottom: 10px;"><strong>Factura:</strong> {{ ticket.factura }}</p>
+                <p style="margin-bottom: 10px;"><strong>Fecha:</strong> {{ ticket.fecha }}</p>
+            </div>
+            <div>
+                <p style="margin-bottom: 10px;"><strong>Factura Bodega:</strong> {{ ticket.factura_bodega }}</p>
+                <p style="margin-bottom: 10px;"><strong>Estado:</strong> <span class="badge badge-warning">{{ ticket.get_estado_display }}</span></p>
+                <p style="margin-bottom: 10px;"><strong>Creado por:</strong> {{ ticket.creado_por.get_full_name|default:ticket.creado_por.username }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-card" style="margin-bottom: 30px;">
+    <div style="padding: 25px; background: #f8f9fa; border-bottom: 2px solid #e9ecef;">
+        <h3 style="margin: 0; color: #2c3e50;"><i class="fas fa-boxes"></i> Productos a Devolver</h3>
+    </div>
+    <div style="padding: 25px;">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Descripción</th>
+                    <th>Cantidad</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for producto in ticket.productos.all %}
+                <tr>
+                    <td><strong>{{ producto.codigo_producto }}</strong></td>
+                    <td>{{ producto.descripcion }}</td>
+                    <td><span class="badge" style="background: #17a2b8; color: white;">{{ producto.cantidad }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<form method="post" class="content-card">
+    {% csrf_token %}
+    <div style="padding: 25px; background: linear-gradient(135deg, #ff5900, #e04800); border-bottom: 2px solid #d04000;">
+        <h3 style="margin: 0; color: white;"><i class="fas fa-clipboard-check"></i> Evaluación de Devolución</h3>
+    </div>
+    <div style="padding: 30px;">
+        <div style="margin-bottom: 30px;">
+            <label style="display: block; font-size: 18px; font-weight: 600; color: #2c3e50; margin-bottom: 15px;">
+                ¿Corresponde devolver?
+            </label>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 20px;">
+                <label class="radio-card" for="si">
+                    <input type="radio" name="corresponde_devolver" id="si" value="si" required>
+                    <div class="radio-content radio-success">
+                        <i class="fas fa-check-circle" style="font-size: 32px; margin-bottom: 10px;"></i>
+                        <h4 style="margin: 0 0 5px 0;">SÍ</h4>
+                        <p style="margin: 0; font-size: 13px;">Proceder con la devolución</p>
+                    </div>
+                </label>
+                
+                <label class="radio-card" for="no">
+                    <input type="radio" name="corresponde_devolver" id="no" value="no" required>
+                    <div class="radio-content radio-danger">
+                        <i class="fas fa-times-circle" style="font-size: 32px; margin-bottom: 10px;"></i>
+                        <h4 style="margin: 0 0 5px 0;">NO</h4>
+                        <p style="margin: 0; font-size: 13px;">Rechazar devolución</p>
+                    </div>
+                </label>
+            </div>
+        </div>
+        
+        <div id="ubicacion_section" style="display: none; margin-bottom: 30px; padding: 20px; background: #e7f3ff; border-left: 4px solid #007bff; border-radius: 8px;">
+            <label style="display: block; font-size: 18px; font-weight: 600; color: #2c3e50; margin-bottom: 15px;">
+                ¿Es de Santiago?
+            </label>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                <label class="radio-card-small" for="santiago_si">
+                    <input type="radio" name="es_santiago" id="santiago_si" value="si">
+                    <div class="radio-content-small">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <strong>SÍ</strong> - Santiago
+                        <small>Se asignará a Leo Figueroa</small>
+                    </div>
+                </label>
+                
+                <label class="radio-card-small" for="santiago_no">
+                    <input type="radio" name="es_santiago" id="santiago_no" value="no">
+                    <div class="radio-content-small">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <strong>NO</strong> - Otra ubicación
+                        <small>Selecciona Sucursal</small>
+                    </div>
+                </label>
+            </div>
+            
+            <div id="jefe_bodega_section" style="display: none; margin-top: 20px;">
+                <label style="display: block; font-size: 16px; font-weight: 600; color: #2c3e50; margin-bottom: 10px;">
+                    Seleccionar Sucursal:
+                </label>
+                <select name="jefe_bodega" id="jefe_bodega_select" class="form-select" style="width: 100%; padding: 12px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 14px;">
+                    <option value="">-- Seleccione una Sucursal --</option>
+                    <option value="ANTOFAGASTA">ANTOFAGASTA</option>
+                    <option value="CALAMA">CALAMA</option>
+                    <option value="IQUIQUE">IQUIQUE</option>
+                    <option value="CONCEPCION">CONCEPCIÓN</option>
+                </select>
+            </div>
+        </div>
+        
+        <div style="margin-bottom: 30px;">
+            <label style="display: block; font-size: 16px; font-weight: 600; color: #2c3e50; margin-bottom: 10px;">
+                Comentarios:
+            </label>
+            <textarea name="comentario" rows="4" style="width: 100%; padding: 12px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 14px; font-family: inherit;" placeholder="Observaciones o motivo del rechazo..."></textarea>
+        </div>
+        
+        <div style="display: flex; gap: 15px;">
+            <button type="submit" style="flex: 1; background: linear-gradient(135deg, #ff5900, #e04800); color: white; border: none; padding: 15px 30px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                <i class="fas fa-paper-plane"></i> Procesar Decisión
+            </button>
+            <a href="{% url 'lista_tickets' %}" style="flex: 1; background: #6c757d; color: white; border: none; padding: 15px 30px; border-radius: 8px; font-size: 16px; font-weight: 600; text-decoration: none; text-align: center; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+    </div>
+</form>
+
+<style>
+.radio-card {
+    position: relative;
+    cursor: pointer;
+}
+
+.radio-card input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+}
+
+.radio-content {
+    padding: 25px;
+    border: 3px solid #e9ecef;
+    border-radius: 12px;
+    text-align: center;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.radio-card input[type="radio"]:checked + .radio-content {
+    border-color: currentColor;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+}
+
+.radio-success {
+    color: #28a745;
+}
+
+.radio-danger {
+    color: #dc3545;
+}
+
+.radio-card-small {
+    position: relative;
+    cursor: pointer;
+}
+
+.radio-card-small input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+}
+
+.radio-content-small {
+    padding: 15px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    background: white;
+    text-align: center;
+}
+
+.radio-content-small i {
+    display: block;
+    font-size: 24px;
+    margin-bottom: 8px;
+    color: #007bff;
+}
+
+.radio-content-small small {
+    display: block;
+    margin-top: 5px;
+    color: #6c757d;
+    font-size: 12px;
+}
+
+.radio-card-small input[type="radio"]:checked + .radio-content-small {
+    border-color: #007bff;
+    background: #e7f3ff;
+    box-shadow: 0 2px 8px rgba(0,123,255,0.2);
+}
+</style>
+
+<script>
+function toggleUbicacion(mostrar) {
+    const ubicacionSection = document.getElementById('ubicacion_section');
+    const santiagoInputs = document.querySelectorAll('input[name="es_santiago"]');
+    const jefeBodegaSection = document.getElementById('jefe_bodega_section');
+    const jefeBodegaSelect = document.getElementById('jefe_bodega_select');
+    
+    if (mostrar) {
+        ubicacionSection.style.display = 'block';
+        santiagoInputs.forEach(input => input.required = true);
+    } else {
+        ubicacionSection.style.display = 'none';
+        jefeBodegaSection.style.display = 'none';
+        santiagoInputs.forEach(input => {
+            input.required = false;
+            input.checked = false;
+        });
+        jefeBodegaSelect.required = false;
+        jefeBodegaSelect.value = '';
+    }
+}
+
+function toggleJefeBodega(mostrar) {
+    const jefeBodegaSection = document.getElementById('jefe_bodega_section');
+    const jefeBodegaSelect = document.getElementById('jefe_bodega_select');
+    
+    if (mostrar) {
+        jefeBodegaSection.style.display = 'block';
+        jefeBodegaSelect.required = true;
+    } else {
+        jefeBodegaSection.style.display = 'none';
+        jefeBodegaSelect.required = false;
+        jefeBodegaSelect.value = '';
+    }
+}
+
+document.getElementById('si').addEventListener('change', function() {
+    if (this.checked) toggleUbicacion(true);
+});
+
+document.getElementById('no').addEventListener('change', function() {
+    if (this.checked) toggleUbicacion(false);
+});
+
+document.getElementById('santiago_si').addEventListener('change', function() {
+    if (this.checked) toggleJefeBodega(false);
+});
+
+document.getElementById('santiago_no').addEventListener('change', function() {
+    if (this.checked) toggleJefeBodega(true);
+});
+</script>
+{% endblock %}
